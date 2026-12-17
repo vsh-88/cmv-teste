@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CMV e DRE - Cópia de teste</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:12px;background:#f6f7f9;color:#1d232b;font-size:13px}
+@media(min-width:800px){body{padding:24px}}
+h1{font-size:18px;margin:4px 0 10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}
+.tabs a{flex:0 0 auto;padding:9px 14px;border-radius:8px;text-decoration:none;color:#3b4553;background:#fff;border:1px solid #dfe3e8;font-size:13px}
+.tabs a.on{background:#0b3a6e;color:#fff;border-color:#0b3a6e}
+.subtabs{margin:6px 0 10px}
+.card-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.card{background:#fff;border:1px solid #dfe3e8;border-radius:10px;padding:10px 14px;flex:1 1 180px}
+.card .l{font-size:12px;color:#5b6573}
+.card .v{font-size:18px;font-weight:600;margin-top:4px}
+.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid #dfe3e8;border-radius:10px;margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:6px 8px;border-bottom:1px solid #eef0f3;text-align:right;white-space:nowrap}
+th{background:#fafbfc;font-weight:600;color:#3b4553;font-size:11px}
+td.n,th.n{text-align:left}
+.sticky{position:sticky;left:0;background:#fff;z-index:1;min-width:230px;max-width:300px;white-space:normal;text-align:left}
+th.sticky{background:#fafbfc;z-index:2}
+tr.hd td{background:#2e75b6;color:#fff;font-weight:600;font-size:12px;text-align:left}
+tr.hd td.sticky{background:#2e75b6}
+tr.tt td{font-weight:600;background:#f3f6fa}
+tr.tt td.sticky{background:#f3f6fa}
+tfoot td{font-weight:600;background:#f3f6fa}
+input,select{font:inherit;padding:4px 5px;border:1px solid #9fb3c8;border-radius:6px;background:#f5f9ff;color:#0b3a6e;width:92px;text-align:right}
+input.num{width:92px;text-align:right}
+input.txt{width:190px;text-align:left}
+input[type=date]{width:140px;text-align:left}
+input.obs{width:240px;text-align:left}
+input[type=checkbox]{width:auto}
+select{width:auto;max-width:230px;text-align:left;margin-top:3px}
+.sec{font-size:15px;margin:18px 0 8px}
+.note{background:#e8f1fb;border:1px solid #bcd4ee;border-radius:10px;padding:9px 12px;font-size:12px;margin-bottom:10px;line-height:1.5}
+.badge,.st{font-weight:700;text-align:center;border-radius:4px}
+.yr{font-size:13px;margin:6px 0;display:inline-block}
+.yr select{margin-left:6px}
+.btn{font:inherit;font-size:13px;padding:7px 12px;border:1px solid #9fb3c8;border-radius:8px;background:#fff;color:#0b3a6e;cursor:pointer;margin-top:8px;margin-right:6px}
+.btn.on{background:#0b3a6e;color:#fff}
+.rm{font:inherit;border:1px solid #d9dde3;background:#fff;border-radius:6px;cursor:pointer;color:#8a94a3;padding:3px 7px}
+.status{font-size:12px;color:#5b6573;margin-bottom:8px}
+.hint{font-size:12px;color:#5b6573;margin-top:8px;line-height:1.5}
+.auto{font-size:10px;color:#2e75b6;font-weight:600}
+.warn{background:#fff7e6;border:1px solid #f0c36d;border-radius:10px;padding:9px 12px;font-size:12px;margin:8px 0}
+.alerta{display:inline-block;position:relative;cursor:pointer;margin-left:4px;width:16px;height:16px;line-height:16px;border-radius:50%;background:#d93025;color:#fff;font-size:11px;font-weight:700;text-align:center;vertical-align:middle;outline:none}
+.alerta .bal{display:none;position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:240px;background:#1d232b;color:#fff;font-weight:400;font-size:12px;line-height:1.4;padding:8px 10px;border-radius:8px;text-align:left;white-space:normal;z-index:5;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.alerta:hover .bal,.alerta:focus .bal,.alerta.on .bal{display:block}
+</style>
+</head>
+<body>
+<h1>CMV e DRE: Fábrica de massa de pastel (cópia de teste)</h1>
+<div class="status" id="status">Carregando…</div>
+<div id="app"></div>
+
+<script>
+/* ===================== Constantes e utilitários ===================== */
+const MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const F={kg:1,g:0.001,L:1,ml:0.001};
+const UN=['kg','g','L','ml'];
+const CH=[{k:'pm',n:'Mercado',lim:[45,55,65]},{k:'pp',n:'Pastelaria',lim:[35,45,55]},{k:'pr',n:'Revenda',lim:[45,55,65]}];
+const CLS={'IDEAL':'#63be7b','SAUDÁVEL':'#c6e0b4','ATENÇÃO':'#ffe699','PREOCUPANTE':'#f8696b'};
+const CLS_TXT={
+  'IDEAL':'Margem ampla, ótimo espaço para despesas fixas e lucro.',
+  'SAUDÁVEL':'Faixa comum e sustentável para venda de insumo (B2B).',
+  'ATENÇÃO':'Margem apertada, exige controle rígido de despesas fixas.',
+  'PREOCUPANTE':'Sobra pouco para pagar o resto da operação. Revisar preço ou custo.'
+};
+const CLS2={'PREJUÍZO':'#f8696b','ATENÇÃO':'#ffe699','SAUDÁVEL':'#c6e0b4','IDEAL':'#63be7b'};
+const CLS_TXT2={'PREJUÍZO':'A empresa está perdendo dinheiro no mês. Ação imediata necessária.','ATENÇÃO':'Lucro muito apertado, qualquer imprevisto gera prejuízo. Rever custos.','SAUDÁVEL':'Margem dentro do razoável para o setor de alimentos e panificação.','IDEAL':'Margem confortável, com espaço para investir e crescer.'};
+const CATS={vendas:'Despesas com vendas',adm:'Despesas administrativas',pessoal:'Despesas com pessoal',trib:'Despesas tributárias (IPTU, taxas, alvarás)',dep:'Depreciação e amortização',outras:'Outras despesas operacionais',juros:'Despesas financeiras: juros',finx:'Despesas financeiras: tarifas, IOF, juros de atraso',naoop:'Outras despesas não operacionais',cmv:'Já no CMV (não entra)',fora:'Não é despesa da DRE (não entra)'};
+const CNPJ={S:'Simples',P:'Presumido',R:'Rateio'};
+const TABS_D=[['S','Simples Nacional'],['P','Lucro Presumido'],['C','Consolidado (gerencial)'],['D','Despesas e parâmetros']];
+const EXP0=[
+  ['Prestação do terreno','adm'],['Combustível','adm'],['Manutenção do carro','adm'],['Material de limpeza e consumo','adm'],
+  ['Telefone','adm'],['Internet','adm'],['Contador','adm'],
+  ['Empréstimo 1: juros','juros'],['Empréstimo 1: principal','fora'],
+  ['Empréstimo 2: juros','juros'],['Empréstimo 2: principal','fora'],
+  ['Empréstimo 3: juros','juros'],['Empréstimo 3: principal','fora'],
+  ['INSS','pessoal'],['FGTS','pessoal'],
+  ['Bobina (embalagem)','cmv'],['Sal (ingrediente)','cmv'],['Água (ingrediente)','cmv'],
+  ['Pró-labore','pessoal'],['Salários','pessoal'],['Vale-transporte e alimentação','pessoal'],['13º e férias (provisão)','pessoal'],
+  ['IPTU e taxas','trib'],['Depreciação de máquinas e veículos','dep'],
+  ['Tarifas bancárias','finx'],['IOF','finx'],['Multas e juros de atraso de tributos','naoop']
+];
+
+const num=(n,d)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:d});
+const brl=n=>'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=n=>{ if(n==null||!isFinite(n)) return '–'; const s=Math.abs(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); return n<0?'(R$ '+s+')':'R$ '+s; };
+const pc=n=>(n==null||!isFinite(n))?'–':num(n,1)+'%';
+const pctD=n=>{ if(n==null||!isFinite(n)) return '–'; const s=Math.abs(n).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%'; return n<0?'('+s+')':s; };
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const uid=()=>'i'+Math.random().toString(36).slice(2,8);
+const n0=v=>+v||0;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const toN=s=>{ const x=parseFloat(String(s).replace(',','.')); return isFinite(x)?x:0; };
+const isMass=u=>u==='kg'||u==='g';
+
+/* ===================== Estado ===================== */
+// S = dados da Aba 1 e 2. D = dados da Aba 3. Nesta cópia, os preços começam zerados.
+function DEFS(){
+  const pr0={farinha:0,agua:0,banha:0,sal:0,conservante:0};
+  const months=[]; for(let m=0;m<12;m++) months.push({y:2026,m:m,pr:Object.assign({},pr0),film:0,data:'',obs:''});
+  return {
+    yield:33,
+    ings:[
+      {id:'farinha',name:'Farinha de trigo',pack:25,packU:'kg',price:0,use:25,useU:'kg'},
+      {id:'agua',name:'Água',pack:5000,packU:'L',price:0,use:7.75,useU:'L'},
+      {id:'banha',name:'Banha / gordura vegetal',pack:24,packU:'kg',price:0,use:1,useU:'kg'},
+      {id:'sal',name:'Sal',pack:25,packU:'kg',price:0,use:800,useU:'g'},
+      {id:'conservante',name:'Conservante',pack:25,packU:'kg',price:0,use:0.085,useU:'g'}
+    ],
+    film:{name:'Plástico filme (rolo)',price:0,pack:1,yield:65},
+    box:{milheiro:2200,cap:12},
+    prods:[
+      {id:'p1',name:'Massa 1 kg (rolo)',kg:1,milheiro:138,units:1,box:true,pm:0,pp:0,pr:0},
+      {id:'p2',name:'Massa 0,5 kg (rolo)',kg:0.5,milheiro:112,units:1,box:true,pm:0,pp:0,pr:0},
+      {id:'p3',name:'Massa 5 kg (quadrada)',kg:5,milheiro:1306,units:1,box:false,pm:0,pp:0,pr:0}
+    ],
+    months:months,
+    vend:{}
+  };
+}
+function mkD(y,m){ return {y:y,m:m,qS:[0,0,0],qP:[0,0,0],pu:[0,0,0],cmv:[0,0,0],devS:0,devP:0,icmsP:0,dasIcms:0,dasPC:0,dasCpp:0,dasIr:0,perdas:0,outRec:0,recFin:0,obs:'',ex:{}}; }
+function DEFD(){
+  const ms=[]; for(let m=0;m<12;m++) ms.push(mkD(2026,m));
+  return {
+    par:{pis:0.65,cofins:3,irpjPres:8,irpjAliq:15,irpjAdic:10,adicLimite:20000,csllPres:12,csllAliq:9},
+    months:ms,
+    exp:EXP0.map((x,i)=>({id:'e'+i,name:x[0],cat:x[1],cnpj:'R'}))
+  };
+}
+function normS(d0){
+  const d=JSON.parse(JSON.stringify(d0));
+  const b=DEFS();
+  return Object.assign({},b,d,{
+    ings:Array.isArray(d.ings)?d.ings:b.ings,
+    prods:Array.isArray(d.prods)?d.prods:b.prods,
+    months:Array.isArray(d.months)?d.months:b.months,
+    film:Object.assign({},b.film,d.film||{}),
+    box:Object.assign({},b.box,d.box||{})
+  });
+}
+function normD(d0){
+  const d=JSON.parse(JSON.stringify(d0));
+  const b=DEFD();
+  return {
+    par:Object.assign({},b.par,d.par||{}),
+    months:(Array.isArray(d.months)?d.months:b.months).map(M=>Object.assign(mkD(M.y,M.m),M)),
+    exp:(Array.isArray(d.exp)?d.exp:b.exp).map(e=>Object.assign({cnpj:'R'},e))
+  };
+}
+
+let S=DEFS();
+let D=DEFD();
+let VIEW='aba1', ANO=2026, SUB='mensal', DANO=2026, TAB='S';
+let DBH=null, LOADED=false;
+let MES=null, ENQ='S';
+const SAVE_T={};
+
+/* ===================== Cálculos da Aba 1 e 2 ===================== */
+function ingLine(g){
+  const pb=g.pack*F[g.packU];
+  const ppb=pb>0?g.price/pb:0;
+  const used=g.use*F[g.useU];
+  const cost=used*ppb;
+  return {ppb:ppb,used:used,cost:cost,gk:S.yield>0?used*1000/S.yield:0,ck:S.yield>0?cost/S.yield:0};
+}
+// Custo por produto. priceOf(id) = preço da embalagem daquele mês (ou o atual).
+function cmvCalc(priceOf,filmPrice){
+  let ing=0;
+  S.ings.forEach(g=>{
+    const pb=g.pack*F[g.packU];
+    const ppb=pb>0?(priceOf(g.id)||0)/pb:0;
+    ing+=g.use*F[g.useU]*ppb;
+  });
+  const ingKg=S.yield>0?ing/S.yield:0;
+  const filmKg=S.film.yield>0?(filmPrice||0)/S.film.yield:0;
+  const boxKg=S.box.cap>0?(S.box.milheiro/1000)/S.box.cap:0;
+  const prods=S.prods.map(p=>{
+    const porProd=(p.milheiro/1000)*p.units;
+    const plKg=p.kg>0?porProd/p.kg:0;
+    const bxKg=p.box?boxKg:0;
+    const tot=ingKg+filmKg+plKg+bxKg;
+    return {porProd:porProd,plKg:plKg,bxKg:bxKg,tot:tot,cmvUn:tot*p.kg};
+  });
+  return {ing:ing,ingKg:ingKg,filmKg:filmKg,boxKg:boxKg,prods:prods};
+}
+function curPrice(id){ const g=S.ings.find(x=>x.id===id); return g?g.price:0; }
+function isClosed(m){ return S.ings.length>0 && S.ings.every(g=>(m.pr[g.id]||0)>0) && (m.film||0)>0; }
+// Lista o que falta preencher no mês para fechar o CMV
+function faltas(m){ const f=S.ings.filter(g=>!((m.pr[g.id]||0)>0)).map(g=>g.name); if(!((m.film||0)>0)) f.push(S.film.name); return f; }
+// CMV por unidade de um mês (só se estiver FECHADO); null se pendente
+function cmvAuto(M){
+  const m=S.months.find(x=>x.y===M.y&&x.m===M.m);
+  if(!m||!isClosed(m)) return null;
+  return cmvCalc(id=>m.pr[id]||0,m.film).prods.map(p=>p.cmvUn);
+}
+function classify(pct,lim){ if(pct<=lim[0]) return 'IDEAL'; if(pct<=lim[1]) return 'SAUDÁVEL'; if(pct<=lim[2]) return 'ATENÇÃO'; return 'PREOCUPANTE'; }
+
+/* ===================== Cálculos da Aba 3 (DRE) ===================== */
+function cmvEffM(M){ const a=cmvAuto(M); return a?a:M.cmv.map(n0); }
+function shareS(M){
+  const a=sum([0,1,2].map(p=>n0(M.qS[p])*n0(M.pu[p])));
+  const b=sum([0,1,2].map(p=>n0(M.qP[p])*n0(M.pu[p])));
+  return (a+b)>0?a/(a+b):0.5;
+}
+function weight(e,cn,sh){
+  if(cn==='C') return 1;
+  if(e.cnpj===cn) return 1;
+  if(e.cnpj==='R') return cn==='S'?sh:1-sh;
+  return 0;
+}
+function calcCN(M,cn){
+  const P=D.par;
+  const sh=shareS(M);
+  const wS=cn==='S'?sh:(cn==='P'?1-sh:1);
+  const isS=cn==='S'||cn==='C', isP=cn==='P'||cn==='C';
+  const revS=[0,1,2].map(p=>n0(M.qS[p])*n0(M.pu[p]));
+  const revP=[0,1,2].map(p=>n0(M.qP[p])*n0(M.pu[p]));
+  const rev=cn==='S'?revS:(cn==='P'?revP:revS.map((x,k)=>x+revP[k]));
+  const rbX=sum(rev), rbP=sum(revP);
+  const dev=cn==='S'?n0(M.devS):(cn==='P'?n0(M.devP):n0(M.devS)+n0(M.devP));
+  const icm=(isS?n0(M.dasIcms):0)+(isP?n0(M.icmsP):0);
+  const pisc=(isS?n0(M.dasPC):0)+(isP?rbP*(P.pis+P.cofins)/100:0);
+  const rl=rbX-dev-icm-pisc;
+  const a=cmvEffM(M);
+  const qX=[0,1,2].map(p=>{ const qs=n0(M.qS[p]), qp=n0(M.qP[p]); return cn==='S'?qs:(cn==='P'?qp:qs+qp); });
+  const cm=[0,1,2].map(p=>qX[p]*n0(a[p]));
+  const perdas=n0(M.perdas)*wS;
+  const lb=rl-sum(cm)-perdas;
+  const cat=c=>D.exp.filter(e=>e.cat===c).reduce((acc,e)=>acc+weight(e,cn,sh)*n0(M.ex[e.id]),0);
+  const vend=cat('vendas'), adm=cat('adm'), pes=cat('pessoal')+(isS?n0(M.dasCpp):0), out=cat('outras'), trib=cat('trib'), dep=cat('dep');
+  const ebit=lb-(vend+adm+pes+out+trib+dep);
+  const recW=n0(M.recFin)*wS;
+  const jur=cat('juros'), finx=cat('finx');
+  const outRecW=n0(M.outRec)*wS;
+  const naoop=cat('naoop');
+  const lair=ebit+(recW-jur-finx)+(outRecW-naoop);
+  const baseI=rbP*P.irpjPres/100;
+  const irpj=isP?baseI*P.irpjAliq/100+Math.max(0,baseI-P.adicLimite)*P.irpjAdic/100:0;
+  const csll=isP?rbP*P.csllPres/100*P.csllAliq/100:0;
+  const irDas=isS?n0(M.dasIr):0;
+  const ll=lair-(irpj+csll+irDas);
+  return {rev0:rev[0],rev1:rev[1],rev2:rev[2],rbX:rbX,dev:dev,icm:icm,pisc:pisc,rl:rl,cm0:cm[0],cm1:cm[1],cm2:cm[2],perdas:perdas,lb:lb,
+    vend:vend,adm:adm,pes:pes,out:out,trib:trib,dep:dep,ebit:ebit,recW:recW,jur:jur,finx:finx,outRecW:outRecW,naoop:naoop,lair:lair,
+    irDas:irDas,irpj:irpj,csll:csll,ll:ll};
+}
+function sumRes(rs){ const z={}; if(!rs.length) return z; Object.keys(rs[0]).forEach(k=>{ z[k]=rs.reduce((a,r)=>a+(r[k]||0),0); }); return z; }
+function completeDre(M,cn){
+  const a=cmvEffM(M);
+  return [0,1,2].every(k=>{
+    const q=cn==='S'?n0(M.qS[k]):(cn==='P'?n0(M.qP[k]):n0(M.qS[k])+n0(M.qP[k]));
+    return q>0 && n0(M.pu[k])>0 && n0(a[k])>0;
+  });
+}
+function margens(r){ if(!r||!(r.rl>0)) return null; return {mb:r.lb/r.rl*100,mo:r.ebit/r.rl*100,ml:r.ll/r.rl*100}; }
+function classify2(p){ if(p<0) return 'PREJUÍZO'; if(p<5) return 'ATENÇÃO'; if(p<=15) return 'SAUDÁVEL'; return 'IDEAL'; }
+function pn(p){ return S.prods[p]?S.prods[p].name:('Produto '+(p+1)); }
+
+// Linhas da DRE: k = chave do cálculo, s = sinal exibido, tt = linha de total
+function linesFor(cn){
+  const L=[
+    {k:'rev0',label:'Receita bruta: '+esc(pn(0))},{k:'rev1',label:'Receita bruta: '+esc(pn(1))},{k:'rev2',label:'Receita bruta: '+esc(pn(2))},
+    {k:'rbX',label:'= Receita bruta',tt:1},
+    {k:'dev',label:'(−) Devoluções e descontos',s:-1},
+    {k:'icm',label:'(−) ICMS',s:-1},
+    {k:'pisc',label:'(−) PIS e COFINS',s:-1},
+    {k:'rl',label:'= Receita líquida',tt:1},
+    {k:'cm0',label:'(−) CMV: '+esc(pn(0)),s:-1},{k:'cm1',label:'(−) CMV: '+esc(pn(1)),s:-1},{k:'cm2',label:'(−) CMV: '+esc(pn(2)),s:-1},
+    {k:'perdas',label:'(−) Perdas, quebras e vencidos',s:-1},
+    {k:'lb',label:'= Lucro bruto',tt:1},
+    {k:'vend',label:'(−) Despesas com vendas',s:-1},
+    {k:'adm',label:'(−) Despesas administrativas',s:-1},
+    {k:'pes',label:'(−) Despesas com pessoal (inclui CPP do DAS)',s:-1},
+    {k:'trib',label:'(−) Despesas tributárias',s:-1},
+    {k:'dep',label:'(−) Depreciação e amortização',s:-1},
+    {k:'out',label:'(−) Outras despesas operacionais',s:-1},
+    {k:'ebit',label:'= EBIT (lucro operacional)',tt:1},
+    {k:'recW',label:'Receitas financeiras (rateio)'},
+    {k:'jur',label:'(−) Despesas financeiras: juros',s:-1},
+    {k:'finx',label:'(−) Despesas financeiras: tarifas, IOF e juros de atraso',s:-1},
+    {k:'outRecW',label:'(+) Outras receitas (rateio)'},
+    {k:'naoop',label:'(−) Outras despesas não operacionais',s:-1},
+    {k:'lair',label:'= Lucro antes do IR e CSLL',tt:1},
+    {k:'irDas',label:'(−) IRPJ e CSLL do DAS',s:-1,only:'SC'},
+    {k:'irpj',label:'(−) IRPJ (presunção)',s:-1,only:'PC'},
+    {k:'csll',label:'(−) CSLL (presunção)',s:-1,only:'PC'},
+    {k:'ll',label:'= Lucro líquido',tt:1}
+  ];
+  return L.filter(x=>!x.only||x.only.indexOf(cn)>=0).map(x=>{ x.s=x.s||1; return x; });
+}
+const LINE={}; linesFor('C').forEach(x=>LINE[x.k]=x);
+
+function idxYear(){
+  const ys=years(); if(ys.indexOf(DANO)<0) DANO=ys[0]||2026;
+  return D.months.map((m,i)=>i).filter(i=>D.months[i].y===DANO).sort((a,b)=>D.months[a].m-D.months[b].m);
+}
+function years(){ return [...new Set(D.months.map(m=>m.y))].sort((a,b)=>a-b); }
+
+/* ===================== Binding: ligar campo ao estado ===================== */
+// caminho: "ings|farinha|use" (array com id), "months|3|pr|farinha" (índice), "par|pis" (objeto)
+function getBind(root,path){
+  const parts=path.split('|'); let obj=root;
+  for(const p of parts){
+    if(obj==null) return undefined;
+    if(Array.isArray(obj)){ const f=obj.find(x=>x&&x.id===p); obj=f!==undefined?f:obj[+p]; }
+    else obj=obj[p];
+  }
+  return obj;
+}
+function setBind(root,path,val){
+  const parts=path.split('|'); let obj=root;
+  for(let i=0;i<parts.length-1;i++){
+    const p=parts[i];
+    if(Array.isArray(obj)){ const f=obj.find(x=>x&&x.id===p); obj=f!==undefined?f:obj[+p]; }
+    else obj=obj[p];
+  }
+  obj[parts[parts.length-1]]=val;
+}
+
+/* ===================== Montagem das linhas (uma função para cada tipo) ===================== */
+// Campos de dinheiro: mostram 2 casas decimais e separador de milhar (1.250,00)
+const MONEY_RE=/(\|price$|\|milheiro$|\|film$|\|pr\||\|pm$|\|pp$|\|pr$|\|p$|\|pu\||\|ex\||\|dasIcms$|\|dasPC$|\|dasCpp$|\|dasIr$|\|devS$|\|devP$|\|perdas$|\|recFin$|\|outRec$|\|icmsP$|\|adicLimite$|\|cmv\|)/;
+const fmtIn=n=>Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const parseMoney=s=>{ const x=parseFloat(String(s).replace(/\./g,'').replace(',','.')); return isFinite(x)?x:0; };
+const inNum=(bind,v,extra)=>{ const m=MONEY_RE.test(bind); return '<input class="num" inputmode="decimal" data-b="'+bind+'" data-n="1"'+(m?' data-m="1" value="'+esc(fmtIn(v))+'"':' value="'+esc(v)+'"')+' '+(extra||'')+'>'; };
+const inTxt=(bind,v)=>'<input class="txt" data-b="'+bind+'" value="'+esc(v)+'">';
+const selUn=(bind,cur)=>'<select data-b="'+bind+'">'+UN.map(u=>'<option'+(u===cur?' selected':'')+'>'+u+'</option>').join('')+'</select>';
+
+// Linha de ingrediente: usada tanto na carga inicial quanto ao adicionar
+function rowIng(g){
+  const b='S:ings|'+g.id+'|';
+  return '<tr data-rid="'+g.id+'">'+
+    '<td class="n">'+inTxt(b+'name',g.name)+'</td>'+
+    '<td>'+inNum(b+'pack',g.pack)+'</td>'+
+    '<td>'+selUn(b+'packU',g.packU)+'</td>'+
+    '<td>'+inNum(b+'price',g.price)+'</td>'+
+    '<td data-c="ing.ppb" data-id="'+g.id+'"></td>'+
+    '<td>'+inNum(b+'use',g.use)+'</td>'+
+    '<td>'+selUn(b+'useU',g.useU)+'</td>'+
+    '<td data-c="ing.cost" data-id="'+g.id+'"></td>'+
+    '<td data-c="ing.gk" data-id="'+g.id+'"></td>'+
+    '<td data-c="ing.ck" data-id="'+g.id+'"></td>'+
+    '<td><button class="rm" data-act="rmIng" data-id="'+g.id+'" title="Remover">✕</button></td>'+
+  '</tr>';
+}
+function rowProd(p){
+  const b='S:prods|'+p.id+'|';
+  return '<tr><td class="n">'+inTxt(b+'name',p.name)+'</td>'+
+    '<td>'+inNum(b+'kg',p.kg)+'</td>'+
+    '<td>'+inNum(b+'milheiro',p.milheiro)+'</td>'+
+    '<td>'+inNum(b+'units',p.units)+'</td>'+
+    '<td><input type="checkbox" data-b="'+b+'box" data-cb="1" '+(p.box?'checked':'')+'></td>'+
+    '<td data-c="prod.porProd" data-id="'+p.id+'"></td>'+
+    '<td data-c="prod.plKg" data-id="'+p.id+'"></td>'+
+    '<td data-c="prod.bxKg" data-id="'+p.id+'"></td></tr>';
+}
+function rowRes(p){
+  return '<tr><td class="n">'+esc(p.name)+'</td>'+
+    '<td data-c="res.ing" data-id="'+p.id+'"></td>'+
+    '<td data-c="res.film" data-id="'+p.id+'"></td>'+
+    '<td data-c="res.pl" data-id="'+p.id+'"></td>'+
+    '<td data-c="res.bx" data-id="'+p.id+'"></td>'+
+    '<td data-c="res.tot" data-id="'+p.id+'"></td>'+
+    '<td data-c="res.cmv" data-id="'+p.id+'"></td></tr>';
+}
+function rowCh(p){
+  const b='S:prods|'+p.id+'|';
+  return '<tr><td class="n">'+esc(p.name)+'</td><td data-c="res.cmv" data-id="'+p.id+'"></td>'+
+    CH.map(ch=>'<td>'+inNum(b+ch.k,p[ch.k])+'</td>'+
+      '<td data-c="ch.cmv" data-id="'+p.id+'" data-k="'+ch.k+'"></td>'+
+      '<td data-c="ch.mg" data-id="'+p.id+'" data-k="'+ch.k+'"></td>'+
+      '<td data-c="ch.cls" data-id="'+p.id+'" data-k="'+ch.k+'" class="st"></td>').join('')+
+  '</tr>';
+}
+function rowFilm(){
+  return '<tr><td class="n">'+inTxt('S:film|name',S.film.name)+'</td><td>'+inNum('S:film|price',S.film.price)+'</td><td>'+inNum('S:film|yield',S.film.yield)+'</td><td data-c="film.kg"></td></tr>';
+}
+function rowMes(i){
+  const m=S.months[i];
+  return '<tr><td class="n">'+MESES[m.m]+'/'+m.y+'</td>'+
+    S.prods.map(p=>'<td data-c="mes.cmv" data-id="'+p.id+'" data-i="'+i+'"></td>').join('')+
+    '<td data-c="mes.status" data-i="'+i+'" class="st"></td>'+
+    '<td><input type="date" data-b="S:months|'+i+'|data" value="'+esc(m.data||'')+'"></td>'+
+    '<td class="n"><input class="obs" type="text" data-b="S:months|'+i+'|obs" value="'+esc(m.obs)+'"></td></tr>';
+}
+function rowInsumo(i){
+  const m=S.months[i];
+  return '<tr><td class="n">'+MESES[m.m]+'/'+m.y+'</td>'+
+    S.ings.map(g=>'<td>'+inNum('S:months|'+i+'|pr|'+g.id,m.pr[g.id]||0)+'</td>').join('')+
+    '<td>'+inNum('S:months|'+i+'|film',m.film||0)+'</td></tr>';
+}
+function rowExp(e,idxs){
+  const b='D:exp|'+e.id+'|';
+  return '<tr><td class="n sticky">'+inTxt(b+'name',e.name)+'<br>'+
+    '<select data-b="'+b+'cnpj">'+Object.keys(CNPJ).map(k=>'<option value="'+k+'"'+(k===e.cnpj?' selected':'')+'>'+CNPJ[k]+'</option>').join('')+'</select> '+
+    '<select data-b="'+b+'cat">'+Object.keys(CATS).map(k=>'<option value="'+k+'"'+(k===e.cat?' selected':'')+'>'+CATS[k]+'</option>').join('')+'</select></td>'+
+    idxs.map(i=>'<td>'+inNum('D:months|'+i+'|ex|'+e.id,n0(D.months[i].ex[e.id]))+'</td>').join('')+
+    '<td data-c="exTot" data-id="'+e.id+'"></td>'+
+    '<td><button class="rm" data-act="rmExp" data-id="'+e.id+'" title="Remover">✕</button></td></tr>';
+}
+
+/* ===================== Visões ===================== */
+function viewAba1(){
+  return '<div class="card-row">'+
+    '<div class="card"><div class="l">Custo do lote</div><div class="v" data-c="card.lote"></div></div>'+
+    '<div class="card"><div class="l">Custo por kg de massa (ingredientes)</div><div class="v" data-c="card.kg"></div></div>'+
+    '<div class="card"><div class="l">Rendimento do lote (kg)</div><div class="v">'+inNum('S:yield',S.yield,'style="width:100px;font-size:16px"')+'</div></div></div>'+
+    '<h2 class="sec">1. Ingredientes</h2>'+
+    '<div class="note">Cada ingrediente pode usar kg, g, L ou ml, na embalagem e na quantidade usada. Ao digitar, o cálculo se atualiza na hora.</div>'+
+    '<div class="wrap"><table><thead><tr><th class="n">Ingrediente</th><th>Embalagem (qtd)</th><th>Un.</th><th>Preço de compra (R$)</th><th>Preço por kg/L</th><th>Qtd usada no lote</th><th>Un.</th><th>Custo no lote</th><th>Qtd por kg de massa</th><th>Custo por kg de massa</th><th></th></tr></thead>'+
+    '<tbody id="ings">'+S.ings.map(rowIng).join('')+'</tbody>'+
+    '<tfoot><tr><td class="n">Total</td><td colspan="6"></td><td data-c="ing.tot"></td><td></td><td data-c="ing.perkg"></td><td></td></tr></tfoot></table></div>'+
+    '<button class="btn" data-act="addIng">+ Adicionar ingrediente</button>'+
+    '<h2 class="sec">2. Plástico interno (filme usado em todos os produtos)</h2>'+
+    '<div class="wrap"><table><thead><tr><th class="n">Item</th><th>Preço de compra (R$)</th><th>Massa rendida (kg)</th><th>Custo por kg de massa</th></tr></thead><tbody>'+rowFilm()+'</tbody></table></div>'+
+    '<h2 class="sec">3. Embalagem externa e caixa de papelão</h2>'+
+    '<div class="wrap"><table><thead><tr><th class="n">Caixa</th><th>Milheiro (R$)</th><th>Capacidade (kg de massa)</th><th>Custo por caixa</th><th>Custo por kg de massa</th></tr></thead><tbody><tr>'+
+    '<td class="n">Caixa de papelão</td><td>'+inNum('S:box|milheiro',S.box.milheiro)+'</td><td>'+inNum('S:box|cap',S.box.cap)+'</td><td data-c="box.cost"></td><td data-c="box.kg"></td></tr></tbody></table></div>'+
+    '<div class="wrap"><table><thead><tr><th class="n">Produto</th><th>Peso (kg)</th><th>Milheiro do plástico (R$)</th><th>Unid. por produto</th><th>Usa caixa?</th><th>Plástico por produto</th><th>Plástico por kg de massa</th><th>Caixa por kg de massa</th></tr></thead><tbody>'+S.prods.map(rowProd).join('')+'</tbody></table></div>'+
+    '<h2 class="sec">4. Custo por kg e por produto</h2>'+
+    '<div class="wrap"><table><thead><tr><th class="n">Produto</th><th>Ingredientes (R$/kg)</th><th>Filme (R$/kg)</th><th>Plástico (R$/kg)</th><th>Caixa (R$/kg)</th><th>Custo total (R$/kg)</th><th>CMV por produto</th></tr></thead><tbody>'+S.prods.map(rowRes).join('')+'</tbody></table></div>'+
+    '<h2 class="sec">5. Preço de venda e margem por canal</h2>'+
+    '<div class="note">Digite o preço de venda por kg em cada canal. A margem é 100% menos o CMV sobre o preço. Os preços variam, então ficam manuais.</div>'+
+    '<div class="wrap"><table><thead><tr><th class="n">Produto</th><th>CMV por produto</th>'+CH.map(ch=>'<th>Preço '+ch.n+' (R$/kg)</th><th>CMV '+ch.n+' (%)</th><th>Margem '+ch.n+' (%)</th><th>Classif. '+ch.n+'</th>').join('')+'</tr></thead><tbody>'+S.prods.map(rowCh).join('')+'</tbody></table></div>'+
+    '<h2 class="sec">Painel de classificação: CMV sobre o preço de venda</h2>'+
+    '<div class="wrap"><table><thead><tr><th class="n">Classificação</th><th>Mercado e Revenda</th><th>Pastelaria</th><th class="n">O que significa</th></tr></thead><tbody>'+
+    [['IDEAL','Até 45%','Até 35%'],['SAUDÁVEL','45% a 55%','35% a 45%'],['ATENÇÃO','55% a 65%','45% a 55%'],['PREOCUPANTE','Acima de 65%','Acima de 55%']]
+      .map(x=>'<tr><td class="n st" style="background:'+CLS[x[0]]+'">'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td class="n">'+CLS_TXT[x[0]]+'</td></tr>').join('')+
+    '</tbody></table></div>';
+}
+function viewAba2(){
+  const ys=[...new Set(S.months.map(m=>m.y))].sort((a,b)=>a-b);
+  if(ys.indexOf(ANO)<0) ANO=ys[0]||2026;
+  const idxs=S.months.map((m,i)=>i).filter(i=>S.months[i].y===ANO);
+  const seletor='<label class="yr">Ano:<select data-yr="cmv">'+ys.map(y=>'<option'+(y===ANO?' selected':'')+'>'+y+'</option>').join('')+'</select></label>';
+  const subs='<div class="subtabs"><button class="btn'+(SUB==='mensal'?' on':'')+'" data-act="sub" data-v="mensal">Histórico CMV Mensal</button>'+
+    '<button class="btn'+(SUB==='insumos'?' on':'')+'" data-act="sub" data-v="insumos">Histórico de Insumos</button></div>';
+  if(SUB==='insumos'){
+    return seletor+subs+'<div class="note">Preencha os preços pagos por embalagem em cada mês. Um mês fica FECHADO quando todos os preços estão preenchidos, incluindo o filme.</div>'+
+      '<div class="wrap"><table><thead><tr><th class="n">Mês</th>'+S.ings.map(g=>'<th>'+esc(g.name)+' (R$ por '+num(g.pack,0)+' '+g.packU+')</th>').join('')+'<th>'+esc(S.film.name)+' (R$ por rolo)</th></tr></thead><tbody>'+idxs.map(rowInsumo).join('')+'</tbody></table></div>'+
+      '<button class="btn" data-act="addYear">+ Adicionar ano (12 meses)</button>';
+  }
+  return seletor+subs+'<div class="note">CMV por unidade calculado a partir da Aba 1 e dos preços de Histórico de Insumos. Os meses FECHADOS alimentam a DRE automaticamente.</div>'+
+    '<div class="wrap"><table><thead><tr><th class="n">Competência</th>'+S.prods.map(p=>'<th>'+esc(p.name)+' (R$/un)</th>').join('')+'<th>Status</th><th>Data do fechamento</th><th class="n">Observação</th></tr></thead><tbody>'+idxs.map(rowMes).join('')+'</tbody></table></div>';
+}
+
+function lineRow(L,idxs){
+  return '<tr class="'+(L.tt?'tt':'')+'"><td class="n sticky">'+L.label+'</td>'+
+    idxs.map(i=>'<td data-dk="'+L.k+'" data-i="'+i+'"></td>').join('')+
+    '<td data-dk="'+L.k+'" data-i="T"></td></tr>';
+}
+function marginRow(label,key,idxs){
+  return '<tr><td class="n sticky">'+label+'</td>'+idxs.map(i=>'<td data-dk="'+key+'" data-i="'+i+'"></td>').join('')+'<td data-dk="'+key+'" data-i="T"></td></tr>';
+}
+function viewDreTab(cn){
+  const idxs=idxYear();
+  const N=idxs.length+2;
+  const head='<tr><th class="n sticky">Linha</th>'+idxs.map(i=>'<th>'+MESES[D.months[i].m]+'/'+D.months[i].y+'</th>').join('')+'<th>Total do ano</th></tr>';
+  const sec=t=>'<tr class="hd"><td class="sticky" colspan="'+N+'">'+t+'</td></tr>';
+  const inM=(label,path,get,totalSum)=>'<tr><td class="n sticky">'+label+'</td>'+
+    idxs.map(i=>'<td>'+inNum('D:months|'+i+'|'+path,get(D.months[i]))+'</td>').join('')+
+    '<td>'+(totalSum?money(sum(idxs.map(i=>n0(get(D.months[i]))))):'–')+'</td></tr>';
+  const b=[];
+  b.push(sec('ENTRADAS DO MÊS'));
+  if(cn==='S') [0,1,2].forEach(p=>b.push(inM('Quantidade vendida (Simples): '+esc(pn(p)),'qS|'+p,M=>M.qS[p],true)));
+  if(cn==='P') [0,1,2].forEach(p=>b.push(inM('Quantidade vendida (Presumido): '+esc(pn(p)),'qP|'+p,M=>M.qP[p],true)));
+  [0,1,2].forEach(p=>b.push(inM('Preço de venda por unidade: '+esc(pn(p)),'pu|'+p,M=>M.pu[p],false)));
+  [0,1,2].forEach(p=>b.push('<tr><td class="n sticky">CMV por unidade: '+esc(pn(p))+'</td>'+
+    idxs.map(i=>{ const M=D.months[i]; const a=cmvAuto(M); return a?'<td>'+money(a[p])+' <span class="auto">auto</span></td>':'<td>'+inNum('D:months|'+i+'|cmv|'+p,n0(M.cmv[p]))+'</td>'; }).join('')+'<td>–</td></tr>'));
+  if(cn==='S'){
+    b.push(inM('Devoluções e descontos (Simples)','devS',M=>M.devS,true));
+    b.push(inM('DAS: parcela de ICMS','dasIcms',M=>M.dasIcms,true));
+    b.push(inM('DAS: parcela de PIS e COFINS','dasPC',M=>M.dasPC,true));
+    b.push(inM('DAS: parcela de CPP (INSS patronal)','dasCpp',M=>M.dasCpp,true));
+    b.push(inM('DAS: parcela de IRPJ e CSLL','dasIr',M=>M.dasIr,true));
+  }
+  if(cn==='P'){
+    b.push(inM('Devoluções e descontos (Presumido)','devP',M=>M.devP,true));
+    b.push(inM('ICMS sobre vendas (Presumido)','icmsP',M=>M.icmsP,true));
+  }
+  b.push(sec('DRE'));
+  linesFor(cn).forEach(L=>b.push(lineRow(L,idxs)));
+  b.push(sec('INDICADORES DE MARGEM (%)'));
+  b.push(marginRow('Margem bruta (lucro bruto ÷ receita líquida)','mb',idxs));
+  b.push(marginRow('Margem operacional (EBIT ÷ receita líquida)','mo',idxs));
+  b.push(marginRow('Margem líquida (lucro líquido ÷ receita líquida)','ml',idxs));
+  b.push('<tr><td class="n sticky"><b>Classificação (margem líquida)</b></td>'+idxs.map(i=>'<td class="badge" data-dk="cls" data-i="'+i+'"></td>').join('')+'<td class="badge" data-dk="cls" data-i="T"></td></tr>');
+  const sub=cn==='S'?'DRE do CNPJ Simples Nacional. O DAS entra dividido por tributo, para o contador conferir com o PGDAS-D.':
+    cn==='P'?'DRE do CNPJ Lucro Presumido. PIS, COFINS, IRPJ e CSLL são estimados pelos parâmetros da aba Despesas e parâmetros.':
+    'Visão gerencial somada dos dois CNPJs. Não substitui as DREs de cada CNPJ e não serve para apurar imposto.';
+  return '<div class="note">'+sub+' Meses com CMV FECHADO na Aba 2 usam o CMV calculado automaticamente.</div>'+
+    '<div class="card-row">'+
+      '<div class="card"><div class="l">Receita líquida do ano</div><div class="v" data-dk="rl" data-i="T"></div></div>'+
+      '<div class="card"><div class="l">EBIT do ano</div><div class="v" data-dk="ebit" data-i="T"></div></div>'+
+      '<div class="card"><div class="l">Lucro líquido do ano</div><div class="v" data-dk="ll" data-i="T"></div></div></div>'+
+    '<div class="wrap"><table><thead>'+head+'</thead><tbody>'+b.join('')+'</tbody></table></div>';
+}
+function viewDesp(){
+  const idxs=idxYear();
+  const head='<tr><th class="n sticky">Item</th>'+idxs.map(i=>'<th>'+MESES[D.months[i].m]+'/'+D.months[i].y+'</th>').join('')+'<th>Total do ano</th><th></th></tr>';
+  const rowM=(label,f)=>'<tr><td class="n sticky">'+label+'</td>'+idxs.map(i=>'<td>'+inNum('D:months|'+i+'|'+f,n0(D.months[i][f]))+'</td>').join('')+'<td data-c="rowTot" data-f="'+f+'"></td><td></td></tr>';
+  const p=D.par;
+  const params='<div class="wrap"><table><thead><tr><th class="n">Parâmetro de imposto (confirmar com o contador)</th><th>Valor</th></tr></thead><tbody>'+
+    [['PIS (Presumido, %)','pis'],['COFINS (Presumido, %)','cofins'],['IRPJ: presunção (%)','irpjPres'],['IRPJ: alíquota (%)','irpjAliq'],['IRPJ: adicional (%)','irpjAdic'],['IRPJ: limite mensal do adicional (R$)','adicLimite'],['CSLL: presunção (%)','csllPres'],['CSLL: alíquota (%)','csllAliq']]
+      .map(x=>'<tr><td class="n">'+x[0]+'</td><td>'+inNum('D:par|'+x[1],p[x[1]])+'</td></tr>').join('')+
+    '</tbody></table></div>';
+  return '<div class="note">Lance aqui todas as despesas que você pagou. <b>CNPJ</b>: de qual empresa é o gasto (Rateio divide pela receita de cada CNPJ). <b>Categoria</b>: onde o item entra na DRE. Empréstimo: lance os juros em "juros" e o principal em "Não é despesa da DRE".</div>'+
+    '<h2 class="sec">Lista de despesas</h2>'+
+    '<div class="wrap"><table><thead>'+head+'</thead><tbody id="exps">'+D.exp.map(e=>rowExp(e,idxs)).join('')+'</tbody>'+
+    '<tfoot><tr><td class="n sticky" colspan="'+(idxs.length+3)+'"><button class="btn" data-act="addExp">+ Adicionar despesa</button></td></tr></tfoot></table></div>'+
+    '<h2 class="sec">Receitas e perdas do mês (rateio)</h2>'+
+    '<div class="wrap"><table><thead>'+head+'</thead><tbody>'+
+      rowM('Receitas financeiras','recFin')+rowM('Outras receitas (ex.: venda de sucata)','outRec')+rowM('Perdas, quebras e vencidos (reduzem o lucro bruto)','perdas')+
+    '</tbody></table></div>'+
+    '<h2 class="sec">Parâmetros de imposto do Presumido</h2>'+params+
+    '<div class="hint">PIS, COFINS, IRPJ e CSLL: valores de regra geral para indústria. Confirme com o contador antes de usar em apuração.</div>';
+}
+function viewAba3(){
+  const ys=years(); if(ys.indexOf(DANO)<0) DANO=ys[0]||2026;
+  const sub='<div class="subtabs">'+TABS_D.map(t=>'<button class="btn'+(TAB===t[0]?' on':'')+'" data-act="dtab" data-v="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+  const yr='<label class="yr">Ano:<select data-yr="dre">'+ys.map(y=>'<option'+(y===DANO?' selected':'')+'>'+y+'</option>').join('')+'</select></label> '+
+    '<button class="btn" data-act="daddYear">+ Adicionar ano (12 meses)</button>';
+  return sub+yr+(TAB==='D'?viewDesp():viewDreTab(TAB));
+}
+
+/* ===================== Atualização dos números (sem redesenhar a página) ===================== */
+function recalcAll(){
+  const root=document.getElementById('app');
+  if(!root) return;
+  if(VIEW==='aba1') recalcAba1(root);
+  else if(VIEW==='aba2') recalcAba2(root);
+  else if(VIEW==='aba4') recalcVendas(root);
+  else if(VIEW==='aba3'){ if(TAB==='D') recalcDesp(root); else recalcDre(root); }
+}
+function recalcAba1(root){
+  const c=cmvCalc(curPrice,S.film.price);
+  const L={}; S.ings.forEach(g=>L[g.id]=ingLine(g));
+  root.querySelectorAll('[data-c]').forEach(el=>{
+    const k=el.dataset.c, id=el.dataset.id, kk=el.dataset.k;
+    const pi=S.prods.findIndex(p=>p.id===id);
+    const P=pi>=0?c.prods[pi]:null, p=pi>=0?S.prods[pi]:null;
+    const g=S.ings.find(x=>x.id===id);
+    let v='', bg=null;
+    switch(k){
+      case 'ing.ppb': if(g&&L[id]) v=brl(L[id].ppb)+' /'+(isMass(g.packU)?'kg':'L'); break;
+      case 'ing.cost': if(L[id]) v=brl(L[id].cost); break;
+      case 'ing.gk': if(g&&L[id]) v=num(L[id].gk,4)+(isMass(g.useU)?' g/kg':' mL/kg'); break;
+      case 'ing.ck': if(L[id]) v=brl(L[id].ck); break;
+      case 'ing.tot': v=brl(c.ing); break;
+      case 'ing.perkg': v=brl(c.ingKg); break;
+      case 'card.lote': v=brl(c.ing); break;
+      case 'card.kg': v=brl(c.ingKg); break;
+      case 'film.kg': v=brl(c.filmKg); break;
+      case 'box.cost': v=brl(S.box.milheiro/1000); break;
+      case 'box.kg': v=brl(c.boxKg); break;
+      case 'prod.porProd': if(P) v=brl(P.porProd); break;
+      case 'prod.plKg': if(P) v=brl(P.plKg); break;
+      case 'prod.bxKg': if(P) v=brl(P.bxKg); break;
+      case 'res.ing': v=brl(c.ingKg); break;
+      case 'res.film': v=brl(c.filmKg); break;
+      case 'res.pl': if(P) v=brl(P.plKg); break;
+      case 'res.bx': if(P) v=brl(P.bxKg); break;
+      case 'res.tot': if(P) v=brl(P.tot); break;
+      case 'res.cmv': if(P) v=brl(P.cmvUn); break;
+      case 'ch.cmv': case 'ch.mg': case 'ch.cls': {
+        const price=p?n0(p[kk]):0;
+        const ch=CH.find(x=>x.k===kk);
+        if(!P||price<=0){ v='–'; break; }
+        const pct=P.tot/price*100;
+        if(k==='ch.cmv') v=pc(pct);
+        else if(k==='ch.mg') v=pc(100-pct);
+        else { const cls=classify(pct,ch.lim); v=cls; bg=CLS[cls]; }
+        break;
+      }
+    }
+    el.textContent=v;
+    if(k==='ch.cls') el.style.background=bg||'';
+  });
+}
+function recalcAba2(root){
+  root.querySelectorAll('[data-c]').forEach(el=>{
+    const k=el.dataset.c, i=+el.dataset.i;
+    const m=S.months[i]; if(!m) return;
+    const closed=isClosed(m);
+    if(k==='mes.status'){ if(closed){ el.textContent='FECHADO'; el.style.background='#c6e0b4'; } else { const f=faltas(m); el.innerHTML='PENDENTE'+(f.length?' <span class="alerta" tabindex="0" aria-label="Ver o que falta">!<span class="bal">Falta preencher: '+f.map(esc).join(', ')+'</span></span>':''); el.style.background='#fff2cc'; } }
+    else if(k==='mes.cmv'){
+      if(!closed){ el.textContent='–'; return; }
+      const vals=cmvCalc(id=>m.pr[id]||0,m.film).prods;
+      const pi=S.prods.findIndex(p=>p.id===el.dataset.id);
+      el.textContent=pi>=0?brl(vals[pi].cmvUn):'–';
+    }
+  });
+}
+function recalcDre(root){
+  const cn=TAB;
+  const idxs=idxYear();
+  const RS={}; idxs.forEach(i=>RS[i]=calcCN(D.months[i],cn));
+  const T=sumRes(idxs.map(i=>RS[i]));
+  const rOf=i=>i==='T'?T:RS[+i];
+  const okOf=i=>i==='T'||completeDre(D.months[+i],cn);
+  root.querySelectorAll('[data-dk]').forEach(el=>{
+    const k=el.dataset.dk, i=el.dataset.i;
+    const r=rOf(i);
+    if(!r) return;
+    if(k==='cls'){
+      const mg=margens(r);
+      if(!okOf(i)){ el.textContent='PENDENTE'; el.style.background='#fff2cc'; }
+      else if(!mg){ el.textContent='–'; el.style.background=''; }
+      else { const c=classify2(mg.ml); el.textContent=c; el.style.background=CLS2[c]; }
+    } else if(k==='mb'||k==='mo'||k==='ml'){
+      const mg=margens(r);
+      el.textContent=(okOf(i)&&mg)?pctD(mg[k]):'–';
+    } else if(LINE[k]){
+      el.textContent=money(LINE[k].s*r[k]);
+    }
+  });
+  // cartões do topo (ano)
+  const rT=T;
+  const set=(key,v)=>{ const el=root.querySelector('[data-dk="'+key+'"][data-i="T"]'); if(el) el.textContent=v; };
+  set('rl',money(rT.rl)); set('ebit',money(rT.ebit)); set('ll',money(rT.ll));
+}
+function recalcDesp(root){
+  const idxs=idxYear();
+  root.querySelectorAll('[data-c]').forEach(el=>{
+    const k=el.dataset.c;
+    if(k==='exTot'){ const id=el.dataset.id; el.textContent=money(sum(idxs.map(i=>n0(D.months[i].ex[id])))); }
+    else if(k==='rowTot'){ const f=el.dataset.f; el.textContent=money(sum(idxs.map(i=>n0(D.months[i][f])))); }
+  });
+}
+
+/* ===================== Dashboard da aba Vendas (pizzas de receita do mês) ===================== */
+function pieSvg(items){
+  const tot=items.reduce((a,b)=>a+b.v,0);
+  if(tot<=0) return '<div class="hint">Sem vendas neste mês.</div>';
+  const R=70, C=80; let ang=-Math.PI/2; let paths='';
+  items.forEach(it=>{
+    if(it.v<=0) return;
+    if(it.v>=tot){ paths+='<circle cx="'+C+'" cy="'+C+'" r="'+R+'" fill="'+it.c+'"/>'; return; }
+    const a=it.v/tot*2*Math.PI;
+    const x1=C+R*Math.cos(ang), y1=C+R*Math.sin(ang); ang+=a;
+    const x2=C+R*Math.cos(ang), y2=C+R*Math.sin(ang);
+    paths+='<path d="M'+C+','+C+' L'+x1.toFixed(2)+','+y1.toFixed(2)+' A'+R+','+R+' 0 '+(a>Math.PI?1:0)+' 1 '+x2.toFixed(2)+','+y2.toFixed(2)+' Z" fill="'+it.c+'"/>';
+  });
+  const leg=items.map(it=>'<div style="display:flex;align-items:center;gap:6px;margin:4px 0"><span style="width:12px;height:12px;border-radius:3px;background:'+it.c+';display:inline-block"></span>'+esc(it.l)+': '+brl(it.v)+' ('+num(it.v/tot*100,1)+'%)</div>').join('');
+  return '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 160 160" width="160" height="160">'+paths+'</svg><div style="font-size:12px">'+leg+'</div></div>';
+}
+function dashVendas(){
+  const enq={S:0,P:0}, can={}, pro=S.prods.map(()=>0);
+  CH.forEach(c=>can[c.k]=0);
+  ['S','P'].forEach(e=>S.prods.forEach((p,pi)=>CH.forEach(c=>{
+    const v=S.vend[MES+'~'+e+'~'+p.id+'~'+c.k]||{q:0,p:0};
+    const r=n0(v.q)*n0(v.p);
+    enq[e]+=r; can[c.k]+=r; pro[pi]+=r;
+  })));
+  const cores=['#2e75b6','#ed7d31','#70ad47','#7f6fb5'];
+  const card=(t,h)=>'<div class="card" style="flex:1 1 300px"><div class="l" style="margin-bottom:8px">'+t+'</div>'+h+'</div>';
+  return '<h2 class="sec">Dashboard do mês (receita)</h2><div class="card-row">'+
+    card('Simples x Lucro Presumido',pieSvg([{l:'Simples Nacional',v:enq.S,c:cores[0]},{l:'Lucro Presumido',v:enq.P,c:cores[1]}]))+
+    card('Por canal',pieSvg(CH.map((c,i)=>({l:c.n,v:can[c.k],c:cores[i]}))))+
+    card('Por produto',pieSvg(S.prods.map((p,i)=>({l:p.name,v:pro[i],c:cores[i]}))))+
+    '</div>';
+}
+
+/* ===================== Aba 4: Vendas por canal ===================== */
+function viewVendas(){
+  const ms=S.months;
+  if(!MES && ms.length) MES=ms[0].y+'-'+ms[0].m;
+  const M=ms.find(m=>(m.y+'-'+m.m)===MES)||ms[0];
+  const cm=M?cmvAuto(M):null;
+  const fl=M?faltas(M):[];
+  const sel='<label class="yr">Mês:<select data-mes="1">'+ms.map(m=>{ const k=m.y+'-'+m.m; return '<option value="'+k+'"'+(k===MES?' selected':'')+'>'+MESES[m.m]+'/'+m.y+'</option>'; }).join('')+'</select></label>';
+  const aviso=cm?'<div class="note">CMV por unidade vem da Aba 2. Margem = (receita − CMV) ÷ receita. A classificação segue a faixa de CMV de cada canal.</div>':
+    '<div class="warn">O CMV deste mês ainda não aparece. Falta preencher no Histórico de Insumos: '+(fl.map(esc).join(', ')||'dados')+'.</div>';
+  const linhas=S.prods.map((p,pi)=>CH.map(ch=>{
+    const k=MES+'~'+ENQ+'~'+p.id+'~'+ch.k; const v=S.vend[k]||{q:0,p:0};
+    return '<tr><td class="n">'+esc(p.name)+'</td><td class="n">'+ch.n+'</td>'+
+      '<td>'+inNum('S:vend|'+k+'|q',v.q)+'</td>'+
+      '<td>'+inNum('S:vend|'+k+'|p',v.p)+'</td>'+
+      '<td data-v="rec" data-k="'+k+'"></td>'+
+      '<td data-v="cmv" data-k="'+k+'" data-pi="'+pi+'"></td>'+
+      '<td data-v="lucro" data-k="'+k+'" data-pi="'+pi+'"></td>'+
+      '<td data-v="mg" data-k="'+k+'" data-pi="'+pi+'"></td>'+
+      '<td data-v="cls" data-k="'+k+'" data-pi="'+pi+'" data-ch="'+ch.k+'" class="st"></td></tr>';
+  }).join('')).join('');
+  const resumo=CH.map(ch=>'<tr><td class="n">'+ch.n+'</td><td data-cv="q" data-ch="'+ch.k+'"></td><td data-cv="rec" data-ch="'+ch.k+'"></td><td data-cv="cmv" data-ch="'+ch.k+'"></td><td data-cv="lucro" data-ch="'+ch.k+'"></td><td data-cv="mg" data-ch="'+ch.k+'"></td></tr>').join('');
+  const subtabs='<div class="subtabs">'+[['S','Simples Nacional'],['P','Lucro Presumido']].map(t=>'<button class="btn'+(ENQ===t[0]?' on':'')+'" data-act="enq" data-v="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+  return sel+subtabs+'<div id="dash">'+dashVendas()+'</div>'+aviso+
+    '<h2 class="sec">Vendas por produto e canal: '+(ENQ==='S'?'Simples Nacional':'Lucro Presumido')+'</h2>'+
+    '<div class="wrap"><table><thead><tr><th class="n">Produto</th><th class="n">Canal</th><th>Quantidade (un.)</th><th>Preço de venda (R$/un.)</th><th>Receita</th><th>CMV</th><th>Lucro bruto</th><th>Margem (%)</th><th>Classificação</th></tr></thead><tbody>'+linhas+'</tbody>'+
+    '<tfoot><tr><td class="n" colspan="2">Total do mês</td><td data-tt="q"></td><td></td><td data-tt="rec"></td><td data-tt="cmv"></td><td data-tt="lucro"></td><td data-tt="mg"></td><td></td></tr></tfoot></table></div>'+
+    '<h2 class="sec">Resumo por canal</h2>'+
+    '<div class="wrap"><table><thead><tr><th class="n">Canal</th><th>Quantidade</th><th>Receita</th><th>CMV</th><th>Lucro bruto</th><th>Margem (%)</th></tr></thead><tbody>'+resumo+'</tbody></table></div>';
+}
+function recalcVendas(root){
+  const M=S.months.find(m=>(m.y+'-'+m.m)===MES);
+  const cm=M?cmvAuto(M):null;
+  const T={q:0,rec:0,cost:0};
+  const C={};
+  CH.forEach(ch=>C[ch.k]={q:0,rec:0,cost:0});
+  S.prods.forEach((p,pi)=>CH.forEach(ch=>{
+    const k=MES+'~'+ENQ+'~'+p.id+'~'+ch.k; const v=S.vend[k]||{q:0,p:0};
+    const q=n0(v.q), pr=n0(v.p), rec=q*pr, cu=cm?cm[pi]:null, cost=cu!=null?q*cu:0;
+    T.q+=q; T.rec+=rec; C[ch.k].q+=q; C[ch.k].rec+=rec;
+    if(cu!=null){ T.cost+=cost; C[ch.k].cost+=cost; }
+    root.querySelectorAll('[data-v][data-k="'+k+'"]').forEach(el=>{
+      const t=el.dataset.v; let s='', bg='';
+      if(t==='rec') s=brl(rec);
+      else if(t==='cmv') s=cu==null?'–':brl(cost);
+      else if(t==='lucro') s=cu==null?'–':brl(rec-cost);
+      else if(t==='mg') s=(cu==null||rec<=0)?'–':pc((rec-cost)/rec*100);
+      else if(t==='cls'){ if(cu==null||pr<=0||q<=0) s='–'; else { const cls=classify(cu/pr*100,ch.lim); s=cls; bg=CLS[cls]; } }
+      el.textContent=s; if(t==='cls') el.style.background=bg;
+    });
+  }));
+  const dEl=root.querySelector('#dash'); if(dEl) dEl.innerHTML=dashVendas();
+  const setT=(sel,v)=>root.querySelectorAll(sel).forEach(e=>{ e.textContent=v; });
+  setT('[data-tt="q"]',T.q);
+  setT('[data-tt="rec"]',brl(T.rec));
+  setT('[data-tt="cmv"]',cm?brl(T.cost):'–');
+  setT('[data-tt="lucro"]',cm?brl(T.rec-T.cost):'–');
+  setT('[data-tt="mg"]',(cm&&T.rec>0)?pc((T.rec-T.cost)/T.rec*100):'–');
+  CH.forEach(ch=>{ const c=C[ch.k];
+    root.querySelectorAll('[data-cv][data-ch="'+ch.k+'"]').forEach(e=>{ const t=e.dataset.cv;
+      e.textContent= t==='q'?c.q:(t==='rec'?brl(c.rec):(t==='cmv'?(cm?brl(c.cost):'–'):(t==='lucro'?(cm?brl(c.rec-c.cost):'–'):((cm&&c.rec>0)?pc((c.rec-c.cost)/c.rec*100):'–'))));
+    });
+  });
+}
+
+/* ===================== Renderização da página (só ao trocar de aba/ano/adicionar) ===================== */
+function renderView(){
+  const nav='<nav class="tabs">'+[['aba1','1 · CMV da massa'],['aba2','2 · Histórico mensal'],['aba3','3 · DRE'],['aba4','4 · Vendas']]
+    .map(t=>'<a href="#'+t[0]+'" class="'+(VIEW===t[0]?'on':'')+'">'+t[1]+'</a>').join('')+'</nav>';
+  const body=VIEW==='aba2'?viewAba2():(VIEW==='aba3'?viewAba3():(VIEW==='aba4'?viewVendas():viewAba1()));
+  document.getElementById('app').innerHTML=nav+body;
+  recalcAll();
+}
+function route(){
+  const h=location.hash.replace('#','');
+  VIEW=['aba1','aba2','aba3','aba4'].indexOf(h)>=0?h:'aba1';
+  renderView();
+}
+
+/* ===================== Salvamento (neste navegador, em localStorage) ===================== */
+function setStatus(t){ document.getElementById('status').textContent=t; }
+function save(which){
+  if(!LOADED) return;
+  setStatus('Salvando neste aparelho…');
+  clearTimeout(SAVE_T[which]);
+  SAVE_T[which]=setTimeout(()=>doSave(which),700);
+}
+function doSave(which){
+  const lsKey=which==='S'?'cmv-teste-estado':'dre-teste-v4';
+  const data=JSON.parse(JSON.stringify(which==='S'?S:D));
+  try{
+    localStorage.setItem(lsKey,JSON.stringify(data));
+    setStatus('Salvo neste aparelho (cópia de teste)');
+  }catch(e){ setStatus('Erro ao salvar: '+(e&&e.message?e.message:e)); }
+}
+
+/* ===================== Eventos ===================== */
+function onBind(t){
+  const raw=t.type==='checkbox'?t.checked:t.value;
+  const val=t.dataset.m?parseMoney(raw):(t.dataset.n?toN(raw):raw);
+  const isD=t.dataset.b.indexOf('D:')===0;
+  const root=isD?D:S;
+  if(t.dataset.b.indexOf('S:vend|')===0){ const kk=t.dataset.b.split('|')[1]; if(!S.vend[kk]) S.vend[kk]={q:0,p:0}; }
+  setBind(root,t.dataset.b.slice(2),val);
+  recalcAll();
+  save(isD?'D':'S');
+}
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset && t.dataset.b && t.type!=='checkbox') onBind(t);
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset && t.dataset.mes){ MES=t.value; renderView(); return; }
+  if(t.dataset && t.dataset.yr){
+    if(t.dataset.yr==='cmv') ANO=+t.value; else DANO=+t.value;
+    renderView(); return;
+  }
+  if(t.dataset && t.dataset.b){ onBind(t); if(t.dataset.m) t.value=fmtIn(parseMoney(t.value)); }
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  const a=b.dataset.act;
+  if(a==='addIng'){
+    const g={id:uid(),name:'Novo ingrediente',pack:0,packU:'kg',price:0,use:0,useU:'kg'};
+    S.ings.push(g);
+    document.querySelector('#ings').insertAdjacentHTML('beforeend',rowIng(g));
+    recalcAll(); save('S');
+  } else if(a==='rmIng'){
+    S.ings=S.ings.filter(g=>g.id!==b.dataset.id);
+    const tr=b.closest('tr'); if(tr) tr.remove();
+    recalcAll(); save('S');
+  } else if(a==='sub'){ SUB=b.dataset.v; renderView(); }
+  else if(a==='enq'){ ENQ=b.dataset.v; renderView(); }
+  else if(a==='addYear'){
+    const last=S.months[S.months.length-1];
+    const ny=Math.max.apply(null,S.months.map(m=>m.y))+1;
+    for(let m=0;m<12;m++) S.months.push({y:ny,m:m,pr:Object.assign({},last?last.pr:{}),film:last?last.film:0,data:'',obs:''});
+    ANO=ny; renderView(); save('S');
+  }
+  else if(a==='dtab'){ TAB=b.dataset.v; renderView(); }
+  else if(a==='daddYear'){
+    const ny=Math.max.apply(null,D.months.map(m=>m.y))+1;
+    for(let m=0;m<12;m++) D.months.push(mkD(ny,m));
+    DANO=ny; renderView(); save('D');
+  }
+  else if(a==='addExp'){
+    D.exp.push({id:uid(),name:'Nova despesa',cat:'adm',cnpj:'R'});
+    renderView(); save('D');
+  }
+  else if(a==='rmExp'){
+    D.exp=D.exp.filter(x=>x.id!==b.dataset.id);
+    renderView(); save('D');
+  }
+});
+// Balão do alerta: abre/fecha com toque (celular) ou clique
+document.addEventListener('click',e=>{ const a=e.target.closest?e.target.closest('.alerta'):null; document.querySelectorAll('.alerta.on').forEach(x=>{ if(x!==a) x.classList.remove('on'); }); if(a) a.classList.toggle('on'); });
+window.addEventListener('hashchange',route);
+
+route();
+if(!location.hash) location.hash='#aba1';
+
+/* ===================== Carga dos dados (neste navegador) ===================== */
+(function(){
+  try{ const a=localStorage.getItem('cmv-teste-estado'); if(a) S=normS(JSON.parse(a)); }catch(e){}
+  try{ const b=localStorage.getItem('dre-teste-v4'); if(b) D=normD(JSON.parse(b)); }catch(e){}
+  setStatus('Cópia de teste: os dados ficam salvos só neste navegador');
+  LOADED=true;
+  route();
+})();
+</script>
+</body>
+</html>
