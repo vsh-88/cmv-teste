@@ -50,6 +50,39 @@ select{width:auto;max-width:230px;text-align:left;margin-top:3px}
 .alerta{display:inline-block;position:relative;cursor:pointer;margin-left:4px;width:16px;height:16px;line-height:16px;border-radius:50%;background:#d93025;color:#fff;font-size:11px;font-weight:700;text-align:center;vertical-align:middle;outline:none}
 .alerta .bal{display:none;position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:240px;background:#1d232b;color:#fff;font-weight:400;font-size:12px;line-height:1.4;padding:8px 10px;border-radius:8px;text-align:left;white-space:normal;z-index:5;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .alerta:hover .bal,.alerta:focus .bal,.alerta.on .bal{display:block}
+/* Ajustes de legibilidade: letra maior, menos espaço vazio, campos que se ajustam ao texto */
+body{font-size:16px}
+h1{font-size:22px;margin:2px 0 6px}
+.status{font-size:14px;margin-bottom:6px}
+.tabs{margin-bottom:8px}
+.tabs a{padding:10px 16px;font-size:15px}
+.card{padding:8px 12px}
+.card .l{font-size:14px}
+.card .v{font-size:22px}
+.card-row{gap:8px;margin-bottom:8px}
+.sec{font-size:17px;margin:12px 0 6px}
+.note,.warn,.hint{font-size:14px;padding:7px 10px;margin-bottom:8px}
+table{font-size:15px;width:auto}
+th,td{padding:4px 5px;font-size:15px}
+th{font-size:13px}
+.sticky{min-width:170px;max-width:240px}
+input,select{font-size:15px;padding:3px 4px;min-width:56px;width:auto;field-sizing:content}
+input.num{min-width:56px;width:auto;field-sizing:content}
+input.txt{min-width:170px;padding:3px 14px 3px 6px;width:auto;field-sizing:content}
+input.obs{min-width:170px;width:auto;field-sizing:content}
+input[type=date]{width:150px;field-sizing:content}
+input[type=checkbox]{width:auto}
+select{max-width:260px}
+.btn{font-size:15px;padding:8px 12px}
+.alerta{width:18px;height:18px;line-height:18px;font-size:13px}
+.alerta .bal{font-size:14px;width:280px}
+@media(max-width:800px){
+  body{font-size:17px;padding:10px}
+  .tabs a{padding:12px 16px;font-size:16px}
+  .btn{padding:11px 14px;font-size:16px}
+  input,select{font-size:16px;min-height:36px}
+  th,td{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -112,7 +145,8 @@ function DEFS(){
       {id:'agua',name:'Água',pack:5000,packU:'L',price:0,use:7.75,useU:'L'},
       {id:'banha',name:'Banha / gordura vegetal',pack:24,packU:'kg',price:0,use:1,useU:'kg'},
       {id:'sal',name:'Sal',pack:25,packU:'kg',price:0,use:800,useU:'g'},
-      {id:'conservante',name:'Conservante',pack:25,packU:'kg',price:0,use:0.085,useU:'g'}
+      {id:'conservante',name:'Sorbato potassio',pack:25,packU:'kg',price:0,use:0.085,useU:'g'},
+      {id:'irj60it',name:'Pastazim',pack:0,packU:'kg',price:0,use:0,useU:'kg'}
     ],
     film:{name:'Plástico filme (rolo)',price:0,pack:1,yield:65},
     box:{milheiro:2200,cap:12},
@@ -550,7 +584,7 @@ function recalcAba1(root){
     switch(k){
       case 'ing.ppb': if(g&&L[id]) v=brl(L[id].ppb)+' /'+(isMass(g.packU)?'kg':'L'); break;
       case 'ing.cost': if(L[id]) v=brl(L[id].cost); break;
-      case 'ing.gk': if(g&&L[id]) v=num(L[id].gk,4)+(isMass(g.useU)?' g/kg':' mL/kg'); break;
+      case 'ing.gk': if(g&&L[id]){ const gk=L[id].gk; v=(gk<0.005?'< 0,01':Number(gk).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}))+(isMass(g.useU)?' g/kg':' mL/kg'); } break;
       case 'ing.ck': if(L[id]) v=brl(L[id].ck); break;
       case 'ing.tot': v=brl(c.ing); break;
       case 'ing.perkg': v=brl(c.ingKg); break;
